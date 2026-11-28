@@ -937,7 +937,7 @@ var CONFIG = {
   liveLiq: true,         // ระเบิดพิกเซลเมื่อมี Liquidation (การบังคับปิดสถานะ) รายการใหญ่ จาก Binance Futures forceOrder: BTC / ETH / ทอง XAUUSDT | false = ปิด
   liqMinUsd: 250000,     // มูลค่าต่อรายการ (USD) ที่ถือว่า "ใหญ่" พอให้ระเบิด ยังไม่มีเกณฑ์มาตรฐานที่ยืนยันได้ ลองดูข้อมูลจริงสักวันแล้วปรับ
   liqMinUsdBy: {XAU: 50000},  // เกณฑ์ระเบิดเฉพาะสินทรัพย์ (ทับ liqMinUsd) ทองมีสภาพคล่องน้อยกว่า BTC/ETH มาก รายการจึงเล็กกว่า | ไม่ใส่/ลบ = ใช้ liqMinUsd (ค่าเริ่มต้นนี้เป็นการเดา ดูข้อมูลจริงจาก LIQ.log ใน console แล้วปรับ)
-  liqSound: true,        // เสียงตูมสั้นๆ ตอนระเบิด (ต้องกด SOUND ON และไม่ดังในช่วงเงียบ)
+  liqSound: true,        // เสียงยมทูตตอนระเบิด: ระฆัง ลมกระซิบ เคียวฟัน กระจกร้าว บูมทุ้ม (ต้องกด SOUND ON และไม่ดังในช่วงเงียบ)
   spiderAfterSec: 900,   // ไม่แตะหน้าจอเกินกี่วินาที แมงมุมจะเกาะใยลงมา (0 = ปิด) แตะจอเมื่อไหร่ก็ไต่กลับขึ้นไป
   birds: true,           // นกบินผ่านท้องฟ้าตอนเช้า (false = ปิด) ไม่โผล่ตอนฝน/พายุ/หมอก/หิมะ ทดสอบได้ด้วย ?fx=bird (ไม่สนเวลา)
   birdFrom: 6, birdTo: 17,   // ช่วงเวลา (ชั่วโมง 0-23) ที่นกมีสิทธิ์โผล่ | ในช่วงนี้จะสุ่มจังหวะเอง
@@ -1099,7 +1099,7 @@ var SET_DEFS = [
     {k: 'liveLiq', t: 'b', n: 'ระเบิดพิกเซลเมื่อมี Liquidation ใหญ่', r: 1, h: 'ข้อมูลจาก Binance Futures (BTC/ETH/ทอง) ตัวเลขที่เห็นคือเท่าที่สตรีมส่งมา ไม่ใช่ยอดรวมจริง และไม่ใช่สัญญาณเทรด'},
     {k: 'liqMinUsd', t: 'n', n: 'ใหญ่แค่ไหนถึงระเบิด (ต่อรายการ)', u: 'USD', min: 50000, max: 10000000, st: 50000, show: function(){ return !!CONFIG.liveLiq; }},
     {k: 'liqMinUsdBy.XAU', t: 'n', n: 'ทอง: ใหญ่แค่ไหนถึงระเบิด', u: 'USD', min: 10000, max: 10000000, st: 10000, h: 'ทอง (XAUUSDT) รายการมักเล็กกว่า BTC/ETH จึงแยกเกณฑ์', show: function(){ return !!CONFIG.liveLiq; }},
-    {k: 'liqSound', t: 'b', n: 'เสียงตูมตอนระเบิด', h: 'ต้องกด SOUND ON ก่อน และไม่ดังในช่วงเงียบ', show: function(){ return !!CONFIG.liveLiq; }}
+    {k: 'liqSound', t: 'b', n: 'เสียงยมทูต (ระฆัง/เคียวฟัน/กระจกร้าว)', h: 'ต้องกด SOUND ON ก่อน และไม่ดังในช่วงเงียบ', show: function(){ return !!CONFIG.liveLiq; }}
   ]},
   {s: 'FOREX SCAN', it: [
     {k: 'scan', t: 'b', n: 'หน้า SCAN (เทรน/ไซด์เวย์ M5 M15)', r: 1, h: 'ต้องตั้ง BOT และเพิ่ม route /candles ที่ Worker | แก้รายชื่อคู่เงินที่ CONFIG.scanPairs ในไฟล์'},
@@ -1477,30 +1477,6 @@ function liqHandle(o){
   if (CONFIG.liveLiq === false || usd < mn) return;
   liqBoom(nm, long, usd);
 }
-function beepLiq(tier){   /* เสียงระเบิด: เสียงซู่ (noise) + โทนไล่ลงช่วง 700→90Hz ที่ลำโพงมือถือได้ยินจริง ยาวประมาณ 1-1.6 วินาที ยิ่งรายการใหญ่ยิ่งยาว/ดัง (เคารพ SOUND ON/OFF และช่วงเงียบ) */
-  if (!CONFIG.liqSound || !soundOn || !audioCtx || isQuiet()) return;
-  try { if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume(); } catch(e){}
-  try {
-    var t0 = audioCtx.currentTime, d = 1 + tier * .3, vol = .28 + tier * .06, sr = audioCtx.sampleRate, len = Math.floor(sr * d),
-        buf = audioCtx.createBuffer(1, len, sr), ch = buf.getChannelData(0), i, ns, lp, ng, o1, g1, o2, g2;
-    for (i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    ns = audioCtx.createBufferSource(); ns.buffer = buf;
-    lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(3500, t0); lp.frequency.exponentialRampToValueAtTime(250, t0 + d);
-    ng = audioCtx.createGain(); ng.gain.setValueAtTime(vol, t0); ng.gain.exponentialRampToValueAtTime(.0001, t0 + d);
-    ns.connect(lp); lp.connect(ng); ng.connect(audioCtx.destination); ns.start(t0);
-    o1 = audioCtx.createOscillator(); g1 = audioCtx.createGain(); o1.type = 'sawtooth';
-    o1.frequency.setValueAtTime(700, t0); o1.frequency.exponentialRampToValueAtTime(90, t0 + d * .85);
-    g1.gain.setValueAtTime(vol * .7, t0); g1.gain.exponentialRampToValueAtTime(.0001, t0 + d * .9);
-    o1.connect(g1); g1.connect(audioCtx.destination); o1.start(t0); o1.stop(t0 + d);
-    o2 = audioCtx.createOscillator(); g2 = audioCtx.createGain(); o2.type = 'square';
-    o2.frequency.setValueAtTime(320, t0); o2.frequency.exponentialRampToValueAtTime(70, t0 + .45);
-    g2.gain.setValueAtTime(vol * .5, t0); g2.gain.exponentialRampToValueAtTime(.0001, t0 + .5);
-    o2.connect(g2); g2.connect(audioCtx.destination); o2.start(t0); o2.stop(t0 + .55);
-  } catch(e){}
-  try { if (navigator.vibrate) navigator.vibrate(tier ? [120, 50, 160, 50, 200] : [90, 40, 120]); } catch(e){}
-  try { muDuck(2); } catch(e){}
-}
 function liqCrack(lb, cx, cy, tier, pal){   /* รอยร้าวแบบกระจกหน้าจอแตก: เส้นแผ่จากจุดกระแทก + กิ่งแตก + วงใยแมงมุม */
   var W = window.innerWidth, H = window.innerHeight, R = Math.sqrt(W * W + H * H), nr = 9 + tier * 2 + Math.floor(Math.random() * 3),
       rays = [], d = '', i, j, k, a, r, x, y, pts, rr, ring, c, br, ba, bl, bx, by, shards = '', sz, sx, sy,
@@ -1556,6 +1532,7 @@ function liqBoom(name, long, usd){
   try { voLiq(name, long, usd); } catch(e){}
   try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){}
   if (still){ beepLiq(tier); try { var cs = lb.querySelector('.coin'), rs = cs && cs.getBoundingClientRect(); liqCrack(lb, rs && rs.width ? rs.left + rs.width / 2 : W / 2, rs && rs.width ? rs.top + rs.height / 2 : H / 2, tier, pal); } catch(e){} return; }
+  beepReaper(tier);
   setTimeout(beepSlash, 960);   /* เสียงฟัน แล้วตามด้วยเสียงระเบิดตอนเหรียญขาด */
   setTimeout(function(){
     beepLiq(tier);
@@ -1590,19 +1567,115 @@ function liqBoom(name, long, usd){
 
   }, 1060);
 }
-function beepSlash(){   /* เสียงเคียวฟัน: noise ผ่าน bandpass ไล่ความถี่ลงเร็วๆ */
-  if (!CONFIG.liqSound || !soundOn || !audioCtx || isQuiet()) return;
+/* ---- เสียง Grim Reaper: ระฆังโบสถ์ + เสียงลมกระซิบ + เคียวฟันเสียงโลหะ + กระจกร้าว + บูมทุ้ม มีเสียงก้องแบบโถงโบสถ์ (ทุกเสียงเคารพ SOUND ON/OFF และช่วงเงียบ) ---- */
+function rpOn(){
+  if (!CONFIG.liqSound || !soundOn || !audioCtx || isQuiet()) return false;
   try { if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume(); } catch(e){}
+  return true;
+}
+function rpOut(){   /* ทางออกรวม ผ่านคอมเพรสเซอร์กันเสียงแตกเวลาหลายเสียงซ้อนกัน */
+  var c = audioCtx, k;
+  if (c._rpO) return c._rpO;
+  k = c.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 6; k.attack.value = .003; k.release.value = .25;
+  k.connect(c.destination); c._rpO = k; return k;
+}
+function rpVerb(){   /* เสียงก้อง: impulse จากเสียงรบกวนที่ค่อยๆ จางลง สร้างครั้งเดียวแล้วใช้ซ้ำ */
+  var c = audioCtx, sr, len, b, ch, i, k, cv, wet;
+  if (c._rpV) return c._rpV;
+  sr = c.sampleRate; len = Math.floor(sr * 1.8); b = c.createBuffer(2, len, sr);
+  for (k = 0; k < 2; k++){ ch = b.getChannelData(k); for (i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  cv = c.createConvolver(); cv.buffer = b; wet = c.createGain(); wet.gain.value = .5; cv.connect(wet); wet.connect(rpOut());
+  c._rpV = cv; return cv;
+}
+function rpNoise(d, shape){   /* บัฟเฟอร์เสียงรบกวน shape: 0 = จางลง, 1 = ฟักทอง(ขึ้นแล้วลง) */
+  var c = audioCtx, len = Math.floor(c.sampleRate * d), b = c.createBuffer(1, len, c.sampleRate), ch = b.getChannelData(0), i, e;
+  for (i = 0; i < len; i++){ e = shape ? Math.sin(Math.PI * i / len) : 1 - i / len; ch[i] = (Math.random() * 2 - 1) * e; }
+  return b;
+}
+function rpBell(t0, f, vol, d){   /* ระฆังโบสถ์: ส่วนประกอบเสียงไม่เป็นอัตราส่วนเต็ม แต่ละส่วนจางหายไม่พร้อมกัน */
+  var c = audioCtx, v = rpVerb(), out = rpOut(), rt = [.5, 1, 1.19, 1.56, 2, 2.51, 3, 4.1], am = [.5, 1, .6, .45, .4, .25, .15, .1], i, o, g;
+  for (i = 0; i < rt.length; i++){
+    o = c.createOscillator(); g = c.createGain(); o.type = 'sine'; o.frequency.value = f * rt[i];
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol * am[i], t0 + .008);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + d / (1 + i * .35));
+    o.connect(g); g.connect(out); g.connect(v); o.start(t0); o.stop(t0 + d + .05);
+  }
+}
+function rpWind(t0, d, vol, f0, f1){   /* ลมหวีด/เสียงกระซิบ: noise ผ่าน bandpass ที่สั่นช้าๆ */
+  var c = audioCtx, ns = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), lf = c.createOscillator(), lg = c.createGain(), v = rpVerb();
+  ns.buffer = rpNoise(d, 1); bp.type = 'bandpass'; bp.Q.value = 5;
+  bp.frequency.setValueAtTime(f0, t0); bp.frequency.exponentialRampToValueAtTime(f1, t0 + d);
+  g.gain.value = vol; lf.frequency.value = 5.5; lg.gain.value = vol * .6; lf.connect(lg); lg.connect(g.gain);
+  ns.connect(bp); bp.connect(g); g.connect(rpOut()); g.connect(v); ns.start(t0); lf.start(t0); lf.stop(t0 + d);
+}
+function rpDrone(t0, d, vol){   /* ครางทุ้มมืดๆ (ซอว์สองตัวเพี้ยนกันเล็กน้อย) ค่อยดังขึ้นแล้วหายตอนฟัน */
+  var c = audioCtx, lp = c.createBiquadFilter(), g = c.createGain(), i, o, fr = [82.4, 83.3, 123.6];
+  lp.type = 'lowpass'; lp.frequency.value = 420; lp.connect(g); g.connect(rpOut());
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + d * .8); g.gain.linearRampToValueAtTime(0, t0 + d);
+  for (i = 0; i < fr.length; i++){ o = c.createOscillator(); o.type = i < 2 ? 'sawtooth' : 'triangle'; o.frequency.value = fr[i]; o.connect(lp); o.start(t0); o.stop(t0 + d + .05); }
+}
+function beepReaper(tier){   /* ตอน Reaper โผล่: ระฆังตีหนึ่งที + ลมกระซิบไล่ขึ้น + ครางทุ้มก่อนฟัน (ประมาณ 0.95 วินาที ก่อนจังหวะฟัน) */
+  if (!rpOn()) return;
   try {
-    var t0 = audioCtx.currentTime, d = .22, sr = audioCtx.sampleRate, len = Math.floor(sr * d),
-        buf = audioCtx.createBuffer(1, len, sr), ch = buf.getChannelData(0), i, ns, bp, g;
-    for (i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
-    ns = audioCtx.createBufferSource(); ns.buffer = buf;
-    bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
-    bp.frequency.setValueAtTime(5000, t0); bp.frequency.exponentialRampToValueAtTime(900, t0 + d);
-    g = audioCtx.createGain(); g.gain.value = .3;
-    ns.connect(bp); bp.connect(g); g.connect(audioCtx.destination); ns.start(t0);
+    var t0 = audioCtx.currentTime;
+    rpBell(t0, 165, .2 + tier * .03, 2.4);
+    rpWind(t0 + .1, .9, .1, 350, 1500);
+    rpDrone(t0, .95, .085);
   } catch(e){}
+}
+function beepSlash(){   /* เคียวฟัน: ซู่แหลม + เสียงโลหะ "ชิ้ง" ก้องสั้นๆ */
+  if (!rpOn()) return;
+  try {
+    var c = audioCtx, t0 = c.currentTime, d = .3, out = rpOut(), v = rpVerb(), ns, bp, g, ns2, lp, g2, i, o, go, fr = [2350, 3520, 5260];
+    ns = c.createBufferSource(); ns.buffer = rpNoise(d, 1);
+    bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(7000, t0); bp.frequency.exponentialRampToValueAtTime(700, t0 + d);
+    g = c.createGain(); g.gain.value = .36; ns.connect(bp); bp.connect(g); g.connect(out); ns.start(t0);
+    ns2 = c.createBufferSource(); ns2.buffer = rpNoise(d, 1);   /* ชั้นล่าง ให้ลมแหวกอากาศหนักขึ้น */
+    lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2200, t0); lp.frequency.exponentialRampToValueAtTime(260, t0 + d);
+    g2 = c.createGain(); g2.gain.value = .3; ns2.connect(lp); lp.connect(g2); g2.connect(out); ns2.start(t0);
+    for (i = 0; i < fr.length; i++){
+      o = c.createOscillator(); go = c.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(fr[i] * 1.04, t0 + .04); o.frequency.exponentialRampToValueAtTime(fr[i], t0 + .12);
+      go.gain.setValueAtTime(0, t0 + .04); go.gain.linearRampToValueAtTime(.07 - i * .015, t0 + .05);
+      go.gain.exponentialRampToValueAtTime(.0001, t0 + .55 - i * .1);
+      o.connect(go); go.connect(out); go.connect(v); o.start(t0 + .04); o.stop(t0 + .6);
+    }
+  } catch(e){}
+}
+function beepLiq(tier){   /* จังหวะเหรียญขาด: คลิงเหรียญ + กระจกร้าวแตกเป็นเสี้ยนๆ + บูมทุ้ม + ระฆังโทนต่ำตีรับ (ยิ่งรายการใหญ่ยิ่งหนัก/ก้องนาน) */
+  if (!rpOn()) return;
+  try {
+    var c = audioCtx, t0 = c.currentTime, out = rpOut(), v = rpVerb(), vol = .3 + tier * .06, d = 1 + tier * .3,
+        i, o, g, hp, ns, tk, at, pg = [2349, 3136];
+    for (i = 0; i < pg.length; i++){   /* เหรียญขาดดัง "คลิง" */
+      o = c.createOscillator(); g = c.createGain(); o.type = 'sine'; o.frequency.value = pg[i];
+      g.gain.setValueAtTime(0, t0 + i * .07); g.gain.linearRampToValueAtTime(.1, t0 + i * .07 + .005);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + i * .07 + .3);
+      o.connect(g); g.connect(out); g.connect(v); o.start(t0 + i * .07); o.stop(t0 + i * .07 + .35);
+    }
+    ns = c.createBufferSource(); ns.buffer = rpNoise(.4, 0);   /* กระจกแตกพรึ่บ */
+    hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+    g = c.createGain(); g.gain.value = vol * .8; ns.connect(hp); hp.connect(g); g.connect(out); g.connect(v); ns.start(t0);
+    for (i = 0; i < 8 + tier * 4; i++){   /* เสียงร้าวทีละเส้น: คลิกสั้นๆ ความถี่สูง กระจายตามเวลา */
+      at = t0 + .02 + Math.random() * (.5 + tier * .2);
+      tk = c.createBufferSource(); tk.buffer = rpNoise(.025, 0);
+      hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000 + Math.random() * 3000;
+      g = c.createGain(); g.gain.value = .12 + Math.random() * .12; tk.connect(hp); hp.connect(g); g.connect(out); tk.start(at);
+    }
+    o = c.createOscillator(); g = c.createGain(); o.type = 'sine';   /* บูมใต้ดิน */
+    o.frequency.setValueAtTime(130, t0); o.frequency.exponentialRampToValueAtTime(36, t0 + d * .8);
+    g.gain.setValueAtTime(vol * 1.4, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + d + .05);
+    o = c.createOscillator(); g = c.createGain(); o.type = 'triangle';   /* ชั้นกลาง ให้ลำโพงมือถือได้ยินแรงกระแทก */
+    o.frequency.setValueAtTime(260, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + .5);
+    g.gain.setValueAtTime(vol * .6, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .55);
+    o.connect(g); g.connect(out); g.connect(v); o.start(t0); o.stop(t0 + .6);
+    rpBell(t0 + .12, 131, .24 + tier * .05, 3 + tier * .5);   /* ระฆังโทนต่ำตีรับ */
+    if (tier >= 2) rpBell(t0 + 1.5, 110, .22, 3.2);   /* รายการระดับ $5M ขึ้นไป ตีซ้ำอีกที */
+  } catch(e){}
+  try { if (navigator.vibrate) navigator.vibrate(tier ? [120, 50, 160, 50, 200] : [90, 40, 120]); } catch(e){}
+  try { muDuck(2); } catch(e){}
 }
 function liqTest(usd, long, sym){ liqBoom(sym || 'BTC', long !== false, usd || 1200000); }   /* ทดสอบ: liqTest(1200000) / liqTest(6e6, false) / liqTest(2e6, true, 'ETH') / liqTest(2e6, false, 'XAU') */
 (function(){ var m = /[?&]liq=(\d+)/.exec(location.search); if (m) setTimeout(function(){ var y = /[?&]sym=(\w+)/.exec(location.search); liqTest(+m[1], !/[?&]side=buy/i.test(location.search), y && y[1].toUpperCase()); }, 1500); })();
