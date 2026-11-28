@@ -907,7 +907,7 @@ body:not(.day) #clouds.cl-wet .cloud{opacity:.5}
 <script>
 /* ===== ตั้งค่า (แก้ตรงนี้) ===== */
 var CONFIG = {
-  version: 'v2.27.0',       // เลขเวอร์ชัน แสดงต่อท้ายปี พ.ศ. แก้เลขนี้ทุกครั้งที่อัปโหลดไฟล์ใหม่ จะได้รู้ว่าอัปเดตขึ้นหรือยัง
+  version: 'v2.27.1',       // เลขเวอร์ชัน แสดงต่อท้ายปี พ.ศ. แก้เลขนี้ทุกครั้งที่อัปโหลดไฟล์ใหม่ จะได้รู้ว่าอัปเดตขึ้นหรือยัง
   city: 'BANGKOK',
   lat: 13.75, lon: 100.52,   // พิกัดสำรอง ใช้เมื่อไม่ได้เปิด GPS หรือยังไม่เคยได้ตำแหน่ง
   useGPS: true,          // ใช้ตำแหน่งจริงของเครื่อง (ต้องเปิดผ่าน HTTPS และกดอนุญาตตำแหน่ง)
@@ -944,7 +944,10 @@ var CONFIG = {
   birdEverySec: [90, 300],  // สุ่มห่างกันกี่วินาที [น้อยสุด, มากสุด] เช่น [90,300] = ราว 1.5-5 นาทีต่อฝูง
   meteors: true,         // ดาวตกตอนกลางคืน (false = ปิด) โผล่เฉพาะฟ้าโปร่ง/มีดาว ทดสอบได้ด้วย ?fx=meteor (ไม่สนเวลา)
   meteorFrom: 19, meteorTo: 5,   // ช่วงเวลา (ชั่วโมง 0-23) ข้ามเที่ยงคืนได้ เช่น 19 ถึง 5
-  meteorEverySec: [240, 720],    // สุ่มห่างกันกี่วินาที [น้อยสุด, มากสุด] เช่น [240,720] = ราว 4-12 นาที (บางครั้งมาเป็นชุด 2-3 ดวง)
+  meteorShowerSec: [120, 180],   // ฝนดาวตก 1 รอบนานกี่วินาที [น้อยสุด, มากสุด] เช่น [120,180] = 2-3 นาที ดาวตกต่อเนื่องหลายดวงตลอดรอบ
+  meteorRestSec: [480, 1200],    // พักระหว่างรอบกี่วินาที เช่น [480,1200] = 8-20 นาที (อยากให้ตกแทบไม่หยุด ใส่ [10,30])
+  meteorGapSec: [2.5, 7],        // ในรอบฝนดาวตก ห่างกันกี่วินาทีต่อดวง (ช่วงกลางรอบจะถี่ขึ้น ต้นและท้ายรอบจะห่างกว่า | บางครั้งมาเป็นชุด 2-3 ดวง)
+  meteorBigPct: 20,              // % ของดาวตกที่เป็นดวงใหญ่หางยาว (ที่เหลือแบ่งเป็นดวงเล็กหางสั้น และขนาดกลาง) 0 = ไม่มีดวงใหญ่
 
   /* --- เตือนราคา / ช่วงเงียบ / รีโหลด --- */
   moveAlerts: {                       // เตือนเมื่อราคาขยับแรง: ขยับเกิน usd ดอลลาร์ ภายใน minutes นาที
@@ -1401,11 +1404,21 @@ function birdSpawn(){
   }, (maxEnd + 1.5) * 1000);
 }
 function meteorOne(){
-  var box = $('skyFx'), left = Math.random() < .5, el, dur;
+  var box = $('skyFx'), left = Math.random() < .5, el, dur, r = Math.random() * 100, big = CONFIG.meteorBigPct, s, n, i, a, a0, sh = [], sx = left ? 1 : -1;
   if (!box || fxBusy()) return;
-  dur = fxRand(.7, 1.2);
+  if (typeof big !== 'number') big = 20;
+  /* 3 ขนาด: เล็ก(ไกล หางสั้น จาง) / กลาง / ใหญ่(ใกล้ หางยาว สว่าง) | หางคือเงาพิกเซลเรียงต่อกันและจางลงทีละขั้น */
+  if (r < big){ s = 6; n = Math.round(fxRand(13, 17)); dur = fxRand(.7, 1.0); a0 = .85; }
+  else if (r < big + (100 - big) * .45){ s = 3; n = Math.round(fxRand(9, 12)); dur = fxRand(1.0, 1.4); a0 = .5; }
+  else { s = 4; n = Math.round(fxRand(11, 15)); dur = fxRand(.8, 1.2); a0 = .7; }
+  for (i = 1; i <= n; i++){
+    a = a0 * Math.pow(1 - i / (n + 1), 1.2);
+    sh.push((sx * i * s) + 'px ' + (-i * s) + 'px 0 rgba(255,255,255,' + a.toFixed(2) + ')');
+  }
   el = document.createElement('div');
   el.className = 'met ' + (left ? 'ml' : 'mr');
+  el.style.width = el.style.height = s + 'px';
+  el.style.boxShadow = sh.join(',');
   el.style.left = (left ? fxRand(30, 98) : fxRand(2, 70)).toFixed(1) + '%';
   el.style.top = fxRand(2, 50).toFixed(1) + '%';
   el.style.webkitAnimationDuration = el.style.animationDuration = dur.toFixed(2) + 's,' + dur.toFixed(2) + 's';
@@ -1425,12 +1438,36 @@ function fxLoop(first, every, test, fire, on, from, to, kind){
   }, s * 1000);
 }
 fxLoop(true, 'birdEverySec', 0, birdSpawn, 'birds', 'birdFrom', 'birdTo', 'bird');
-fxLoop(true, 'meteorEverySec', 0, meteorSpawn, 'meteors', 'meteorFrom', 'meteorTo', 'meteor');
-(function(){   /* โหมดทดสอบ: ?fx=bird หรือ ?fx=meteor (ไม่สนเวลา/สภาพอากาศ) */
+/* ฝนดาวตก: เริ่มรอบ -> ปล่อยดาวตกถี่ ๆ ต่อเนื่องจนครบ meteorShowerSec -> พักตาม meteorRestSec -> เริ่มรอบใหม่ (เช็กเวลา/ฟ้า/แท็บ ตอนเริ่มรอบ และก่อนปล่อยแต่ละดวง) */
+function meteorShower(force){
+  var d = CONFIG.meteorShowerSec || [120, 180], g = CONFIG.meteorGapSec || [1.5, 4.5],
+      len = fxRand(d[0], d[1]) * 1000, t0 = Date.now();
+  function step(){
+    var el = Date.now() - t0, p, k;
+    if (el >= len) return;
+    if (force || (CONFIG.meteors !== false && fxOk('meteor') && !document.hidden && !fxStill())) meteorSpawn();
+    p = el / len; k = .6 + .8 * Math.sin(Math.PI * p);   /* ต้น/ท้ายรอบห่าง กลางรอบถี่ */
+    setTimeout(step, fxRand(g[0], g[1]) / k * 1000);
+  }
+  step();
+  return len / 1000;
+}
+function meteorLoop(first, extra){
+  var r = CONFIG.meteorRestSec || [240, 600], s = (first ? fxRand(8, 25) : fxRand(r[0], r[1])) + (extra || 0);
+  setTimeout(function(){
+    var dur = 0;
+    if (CONFIG.meteors !== false && fxIn(CONFIG.meteorFrom, CONFIG.meteorTo) && fxOk('meteor') && !document.hidden && !fxStill()) dur = meteorShower(false);
+    meteorLoop(false, dur);
+  }, s * 1000);
+}
+meteorLoop(true, 0);
+(function(){   /* โหมดทดสอบ: ?fx=bird หรือ ?fx=meteor (ไม่สนเวลา/สภาพอากาศ) | meteor = เริ่มฝนดาวตกทันที และเริ่มรอบใหม่ต่อเนื่องไม่มีพัก */
   var m = /[?&]fx=(\w+)/.exec(location.search);
   if (!m) return;
   if (m[1] === 'bird'){ setTimeout(birdSpawn, 1200); setInterval(birdSpawn, 9000); }
-  if (m[1] === 'meteor'){ setTimeout(meteorSpawn, 1200); setInterval(meteorSpawn, 3500); }
+  if (m[1] === 'meteor'){
+    (function again(w){ setTimeout(function(){ again(meteorShower(true) * 1000); }, w); })(1200);
+  }
 })();
 
 /* ---- LIQUIDATION: ฟัง <symbol>@forceOrder ของ Binance USDⓈ-M Futures (endpoint /market) แล้วระเบิดพิกเซลเมื่อมีรายการใหญ่ ----
