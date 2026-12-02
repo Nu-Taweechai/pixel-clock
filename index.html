@@ -574,6 +574,21 @@ body:not(.day) #clouds.cl-wet .cloud{opacity:.5}
 @-webkit-keyframes lqshk{0%{-webkit-transform:translate(-50%,-50%) translate(-8px,4px)}16%{-webkit-transform:translate(-50%,-50%) translate(7px,-5px)}33%{-webkit-transform:translate(-50%,-50%) translate(-6px,-3px)}50%{-webkit-transform:translate(-50%,-50%) translate(5px,4px)}66%{-webkit-transform:translate(-50%,-50%) translate(-3px,2px)}83%{-webkit-transform:translate(-50%,-50%) translate(2px,-1px)}100%{-webkit-transform:translate(-50%,-50%)}}
 @keyframes lqshk{0%{transform:translate(-50%,-50%) translate(-8px,4px)}16%{transform:translate(-50%,-50%) translate(7px,-5px)}33%{transform:translate(-50%,-50%) translate(-6px,-3px)}50%{transform:translate(-50%,-50%) translate(5px,4px)}66%{transform:translate(-50%,-50%) translate(-3px,2px)}83%{transform:translate(-50%,-50%) translate(2px,-1px)}100%{transform:translate(-50%,-50%)}}
 @media (prefers-reduced-motion:reduce){#liqlb .crk,#liqlb .shd,#liqlb .rpc.shk{-webkit-animation:none;animation:none}#liqlb .shd{display:none}}
+/* ===== JOURNAL (หน้า TRADE) ===== */
+#subTabs .tb{font-size:8px;padding:8px 2px}
+.jw{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.jw .btn{margin-bottom:4px}
+#jFlt .btn{margin-left:4px}
+.val.up{color:var(--up)} .val.down{color:var(--down)}
+.jq .sc{font-size:8px;padding:8px 2px}
+.jq .sc b{font-size:14px;margin:6px 0}
+.jb{display:inline-block;width:9px;height:14px;margin:3px 3px 3px 0;background:#2a2457}
+.jb.up{background:var(--up)} .jb.dn{background:var(--down)} .jb.x{box-shadow:0 0 0 2px var(--gold)}
+.jr{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;font-size:8px;line-height:1.6;padding:6px 0;border-top:2px solid #0e0a24}
+.jr .jd{width:40px;color:var(--dim)} .jr .ja{-webkit-flex:1;flex:1;min-width:0}
+.jr b{width:56px;text-align:right;font-weight:normal}
+.jr .btn.x{margin-left:8px}
+.jr .jn{width:100%;padding-left:40px;color:var(--dim);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -596,7 +611,7 @@ body:not(.day) #clouds.cl-wet .cloud{opacity:.5}
   </div>
 
   <div id="pagerbox">
-  <div class="tabs" id="tabs"><button type="button" class="tb" data-p="0">MUSIC</button><button type="button" class="tb" data-p="1">WEATHER</button><button type="button" class="tb on" data-p="2">MARKET</button><button type="button" class="tb" data-p="3">CHART</button><button type="button" class="tb" data-p="4">NEWS</button><button type="button" class="tb" data-p="5">BOT</button><button type="button" class="tb" data-p="6">SCAN</button></div>
+  <div class="tabs" id="tabs"><button type="button" class="tb" data-p="0">MUSIC</button><button type="button" class="tb" data-p="1">WEATHER</button><button type="button" class="tb on" data-p="2">MARKET</button><button type="button" class="tb" data-p="3">CHART</button><button type="button" class="tb" data-p="4">NEWS</button><button type="button" class="tb" data-p="5">TRADE</button><button type="button" class="tb" data-p="6">SCAN</button></div>
   <div id="pager"><div id="track">
     <div class="pg off" id="pg0">
   <div class="grid">
@@ -790,7 +805,8 @@ body:not(.day) #clouds.cl-wet .cloud{opacity:.5}
   </div>
   </div>
   <div class="pg off" id="pg5">
-  <div class="grid">
+  <div class="tabs" id="subTabs"><button type="button" class="tb on" data-v="b">BOT</button><button type="button" class="tb" data-v="j">JOURNAL</button></div>
+  <div class="grid" id="vBot">
     <div class="panel wide">
       <div class="lab"><span id="icoBot"></span>BOT MONITOR<button type="button" class="btn" id="botCfg">SETUP</button></div>
       <div class="bk" id="botSt">&nbsp;</div>
@@ -832,6 +848,63 @@ body:not(.day) #clouds.cl-wet .cloud{opacity:.5}
     <div class="panel wide">
       <div class="lab">BOT EVENTS<button type="button" class="btn" id="botLogClr">CLEAR</button></div>
       <div id="botLog"></div>
+    </div>
+  </div>
+  <div class="grid" id="vJr" style="display:none">
+    <div class="panel wide">
+      <div class="lab">LOG A TRADE<button type="button" class="btn" id="jOpen">+ NEW</button></div>
+      <div id="jForm" style="display:none">
+        <div class="sub">ASSET</div>
+        <div class="ctl jw" id="jAst"></div>
+        <input class="num" id="jAsset" maxlength="10" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="GOLD">
+        <div class="sub">SIDE</div>
+        <div class="ctl jw"><button type="button" class="btn" data-sd="B">BUY</button><button type="button" class="btn" data-sd="S">SELL</button></div>
+        <div class="sub">ผลลัพธ์ (หน่วย R: 1R = เสี่ยงต่อไม้)</div>
+        <div class="ctl jw"><button type="button" class="btn" data-r="-1">-1</button><button type="button" class="btn" data-r="0">BE</button><button type="button" class="btn" data-r="1">+1</button><button type="button" class="btn" data-r="2">+2</button><button type="button" class="btn" data-r="3">+3</button></div>
+        <input class="num" id="jRv" autocorrect="off" spellcheck="false" placeholder="หรือพิมพ์ เช่น -0.5">
+        <div class="sub">ทำตามแผนไหม</div>
+        <div class="ctl jw"><button type="button" class="btn" data-pl="1">ตามแผน</button><button type="button" class="btn" data-pl="0">ผิดแผน</button></div>
+        <input class="num" id="jNote" maxlength="60" style="width:100%" placeholder="หมายเหตุสั้นๆ (ไม่บังคับ)">
+        <div class="ctl"><button type="button" class="btn" id="jSave">SAVE</button></div>
+        <div class="sub" id="jMsg"></div>
+      </div>
+    </div>
+    <div class="panel wide">
+      <div class="lab">EXPECTANCY<span id="jFlt" style="margin-left:auto"><button type="button" class="btn" data-f="7">7D</button><button type="button" class="btn" data-f="30">30D</button><button type="button" class="btn on" data-f="A">ALL</button></span></div>
+      <div class="val" id="jEx">--</div>
+      <div class="sub" id="jExS">&nbsp;</div>
+    </div>
+    <div class="panel"><div class="lab">WIN RATE</div><div class="val xs" id="jWin">--</div></div>
+    <div class="panel"><div class="lab">TOTAL R</div><div class="val xs" id="jTot">--</div></div>
+    <div class="panel"><div class="lab">MAX DRAWDOWN</div><div class="val xs" id="jDd">--</div></div>
+    <div class="panel"><div class="lab">PLAN KEPT</div><div class="val xs" id="jPlan">--</div></div>
+    <div class="panel wide">
+      <div class="lab">ตามแผน vs ผิดแผน</div>
+      <div class="sess jq"><div class="sc" id="jFo"></div><div class="sc" id="jBr"></div></div>
+      <div class="sub" id="jCmpT">&nbsp;</div>
+    </div>
+    <div class="panel wide">
+      <div class="lab">LAST 24 TRADES</div>
+      <div id="jStrip"></div>
+      <div class="sub">เขียว = กำไร แดง = ขาดทุน ขอบทอง = ผิดแผน</div>
+    </div>
+    <div class="panel wide">
+      <div class="lab">FOCUS สัปดาห์นี้</div>
+      <input class="num" id="jFocus" maxlength="80" style="width:100%" placeholder="จะปรับอะไรแค่ข้อเดียว">
+      <div class="sub" id="jPrev">&nbsp;</div>
+    </div>
+    <div class="panel wide">
+      <div class="lab">TRADES</div>
+      <div id="jList"></div>
+    </div>
+    <div class="panel wide">
+      <div class="lab">SYNC<button type="button" class="btn" id="jKeyBtn">KEY</button></div>
+      <div class="sub" id="jSync">&nbsp;</div>
+      <div id="jKeyBox" style="display:none">
+        <div class="sub">JOURNAL KEY (secret JOURNAL_KEY ของ Worker ไม่ใช่ READ/WRITE KEY)</div>
+        <input class="num" id="jKey" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%">
+        <div class="ctl"><button type="button" class="btn" id="jKeySave">SAVE</button><button type="button" class="btn x" id="jKeyDel">DELETE</button></div>
+      </div>
     </div>
   </div>
   </div>
@@ -3932,7 +4005,7 @@ function bEval(){
     }
     Bbad = lk.l >= 1 || Bprev.ea === 2 || Bprev.conn === 2 || Bprev.dd === 2 || Bprev.ml === 2 || Bprev.near === 2;
   }
-  if (tb){ tb.textContent = Bbad ? 'BOT!' : 'BOT'; tb.style.color = Bbad ? '#ff5f6d' : ''; }   /* แท็บเปลี่ยนเป็น BOT! สีแดงเมื่อมีปัญหา (ทั้งตัวอักษรและสี) */
+  if (tb){ tb.textContent = Bbad ? 'TRADE!' : 'TRADE'; tb.style.color = Bbad ? '#ff5f6d' : ''; }   /* แท็บเปลี่ยนเป็น BOT! สีแดงเมื่อมีปัญหา (ทั้งตัวอักษรและสี) */
 }
 
 /* ---- ดึงข้อมูล ---- */
@@ -4942,6 +5015,144 @@ syncCtl(); relayout();
   }
   setInterval(dbgTick, 250); dbgTick();
 })();
+/* ---- JOURNAL: หน้า TRADE > JOURNAL (เก็บในเครื่องนี้: pc_jr ไม้ทั้งหมด | pc_jrf โฟกัสรายสัปดาห์ | pc_sub มุมมองล่าสุด) ---- */
+try { (function(){
+  var T = lsGet('pc_jr'), FC = lsGet('pc_jrf') || {}, F = 'A', S = {s: '', p: -1}, arm = -1, open = false;
+  if (!T || typeof T.push !== 'function') T = [];
+  var jk = lsGet('pc_jk') || '', syncing = false, again = false;
+  function live(){ var a = [], i; for (i = 0; i < T.length; i++) if (!T[i].x) a.push(T[i]); return a; }
+  function mg(a, b){ var m = {}, o = [], i, k, x; for (i = 0; i < a.length; i++) m['$' + a[i].i] = a[i]; for (i = 0; i < b.length; i++){ x = b[i]; k = '$' + x.i; if (!m[k] || (x.u || 0) > (m[k].u || 0)) m[k] = x; } for (k in m) o.push(m[k]); o.sort(function(p, q){ return p.t - q.t; }); return o; }
+  function mf(a, b){ var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) if (!o[k] || (b[k].u || 0) > (o[k].u || 0)) o[k] = b[k]; return o; }
+  (function(){ var i, k; for (i = 0; i < T.length; i++){ if (!T[i].i) T[i].i = String(T[i].t); if (!T[i].u) T[i].u = T[i].t; } for (k in FC) if (typeof FC[k] === 'string') FC[k] = {t: FC[k], u: 0}; })();
+  function fR(x){ x = Math.round(x * 100) / 100; return (x > 0 ? '+' : '') + x + 'R'; }
+  function cl(x){ return x > 0 ? 'up' : (x < 0 ? 'down' : ''); }
+  function avg(a){ var s = 0, i; for (i = 0; i < a.length; i++) s += a[i].r; return a.length ? s / a.length : 0; }
+  function wk(t){ var w = new Date(t); w.setHours(0, 0, 0, 0); w.setDate(w.getDate() - (w.getDay() + 6) % 7); return w.getFullYear() + '-' + pad(w.getMonth() + 1) + '-' + pad(w.getDate()); }
+  function sel(){ var lim = F === 'A' ? 0 : Date.now() - parseInt(F, 10) * 864e5, a = [], i; var L = live(); for (i = 0; i < L.length; i++) if (L[i].t >= lim) a.push(L[i]); return a; }
+  function chips(){
+    var c = {$GOLD: 0, $BTC: 0}, a = [], i, k, h = '', v = $('jAsset').value.replace(/\s/g, '').toUpperCase();
+    var lv = live(); for (i = 0; i < lv.length; i++){ k = '$' + lv[i].a; c[k] = (c[k] || 0) + 1; }
+    for (k in c) a.push(k);
+    a.sort(function(p, q){ return c[q] - c[p]; });
+    for (i = 0; i < a.length && i < 5; i++){ k = a[i].slice(1); h += '<button type="button" class="btn' + (k === v ? ' on' : '') + '" data-a="' + esc(k) + '">' + esc(k) + '</button>'; }
+    $('jAst').innerHTML = h;
+  }
+  function mark(){
+    var b = $('jForm').getElementsByTagName('button'), i, x, r = parseFloat($('jRv').value.replace(',', '.'));
+    for (i = 0; i < b.length; i++){
+      x = b[i];
+      if (x.getAttribute('data-sd') !== null) x.className = 'btn' + (x.getAttribute('data-sd') === S.s ? ' on' : '');
+      else if (x.getAttribute('data-pl') !== null) x.className = 'btn' + (parseInt(x.getAttribute('data-pl'), 10) === S.p ? ' on' : '');
+      else if (x.getAttribute('data-r') !== null) x.className = 'btn' + (parseFloat(x.getAttribute('data-r')) === r ? ' on' : '');
+    }
+    chips();
+  }
+  function cell(id, lab, g){ $(id).innerHTML = lab + ' (' + g.length + ')<b class="chg ' + (g.length ? cl(avg(g)) : '') + '">' + (g.length ? fR(avg(g)) : '--') + '</b>เฉลี่ยต่อไม้'; }
+  function render(){
+    var a = sel(), n = a.length, i, x, d, sum = 0, w = 0, c = 0, pk = 0, dd = 0, fo = [], br = [], h = '', L = '', k, st, b, cur = wk(Date.now()), prv = wk(Date.now() - 7 * 864e5);
+    for (i = 0; i < n; i++){ x = a[i]; sum += x.r; if (x.r > 0) w++; c += x.r; if (c > pk) pk = c; if (pk - c > dd) dd = pk - c; (x.p ? fo : br).push(x); }
+    $('jEx').className = 'val ' + (n ? cl(sum / n) : ''); $('jEx').textContent = n ? fR(sum / n) : '--';
+    $('jExS').textContent = n ? 'ต่อ 1 ไม้ จาก ' + n + ' ไม้' : 'ยังไม่มีข้อมูล กด + NEW เพื่อจดไม้แรก';
+    $('jWin').textContent = n ? Math.round(w / n * 100) + '%' : '--';
+    $('jTot').className = 'val xs ' + (n ? cl(sum) : ''); $('jTot').textContent = n ? fR(sum) : '--';
+    $('jDd').textContent = n ? (dd ? '-' + Math.round(dd * 100) / 100 + 'R' : '0R') : '--';
+    $('jPlan').textContent = n ? Math.round(fo.length / n * 100) + '%' : '--';
+    cell('jFo', 'ตามแผน', fo); cell('jBr', 'ผิดแผน', br);
+    if (fo.length >= 3 && br.length >= 3){
+      d = avg(fo) - avg(br);
+      h = d > 0 ? 'ผิดแผนเสียเฉลี่ย ' + Math.round(d * 100) / 100 + 'R ต่อไม้ เมื่อเทียบกับตามแผน' : 'ตอนนี้ผิดแผนยังไม่แย่กว่าตามแผน';
+      if (Math.min(fo.length, br.length) < 10) h += ' (ข้อมูลยังน้อย อย่าเพิ่งสรุป)';
+    } else h = 'ต้องมีอย่างน้อย 3 ไม้ทั้งสองกลุ่มจึงจะเทียบได้';
+    $('jCmpT').textContent = h;
+    st = a.slice(-24);
+    for (i = 0; i < st.length; i++) L += '<span class="jb ' + (st[i].r > 0 ? 'up' : (st[i].r < 0 ? 'dn' : '')) + (st[i].p ? '' : ' x') + '"></span>';
+    $('jStrip').innerHTML = L || '<div class="sub">--</div>';
+    L = '';
+    var lv = live();
+    for (i = lv.length - 1; i >= 0 && i >= lv.length - 20; i--){
+      x = lv[i]; d = new Date(x.t);
+      L += '<div class="jr"><span class="jd">' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</span><span class="ja">' + esc(x.a) + (x.s === 'B' ? ' BUY' : ' SELL') + (x.p ? '' : ' <span class="chg down">ผิดแผน</span>') + '</span><b class="chg ' + cl(x.r) + '">' + fR(x.r) + '</b><button type="button" class="btn x" data-i="' + esc(x.i) + '">' + (arm === x.i ? 'SURE?' : 'X') + '</button>' + (x.n ? '<div class="jn">' + esc(x.n) + '</div>' : '') + '</div>';
+    }
+    $('jList').innerHTML = L || '<div class="sub">ยังไม่มีไม้</div>';
+    b = $('jFlt').getElementsByTagName('button');
+    for (k = 0; k < b.length; k++) b[k].className = 'btn' + (b[k].getAttribute('data-f') === F ? ' on' : '');
+    if (document.activeElement !== $('jFocus')) $('jFocus').value = (FC[cur] && FC[cur].t) || '';
+    $('jPrev').textContent = FC[prv] && FC[prv].t ? 'สัปดาห์ที่แล้วตั้งใจ: ' + FC[prv].t : 'สัปดาห์ที่แล้วยังไม่ได้ตั้งเป้า';
+  }
+  function save(){
+    var a = $('jAsset').value.replace(/\s/g, '').toUpperCase(), r = parseFloat($('jRv').value.replace(',', '.')), m = [];
+    if (!a) m.push('สินทรัพย์'); if (!S.s) m.push('ทิศทาง'); if (isNaN(r)) m.push('ผลลัพธ์ R'); if (S.p < 0) m.push('ตามแผนหรือไม่');
+    if (m.length){ $('jMsg').textContent = 'ยังไม่ได้ใส่: ' + m.join(', '); return; }
+    if (Math.abs(r) > 20){ $('jMsg').textContent = 'R เกิน ±20 ตรวจตัวเลขอีกครั้ง'; return; }
+    var now = Date.now();
+    T.push({i: now.toString(36) + Math.floor(Math.random() * 1296).toString(36), t: now, u: now, a: a, s: S.s, r: Math.round(r * 100) / 100, p: S.p, n: $('jNote').value.slice(0, 60)});
+    lsSet('pc_jr', T); sync();
+    S.s = ''; S.p = -1; $('jRv').value = ''; $('jNote').value = ''; $('jMsg').textContent = '';
+    open = false; $('jForm').style.display = 'none'; $('jOpen').textContent = 'SAVED';
+    setTimeout(function(){ if (!open) $('jOpen').textContent = '+ NEW'; }, 1200);
+    mark(); render();
+  }
+  function view(v){
+    var b = $('subTabs').getElementsByTagName('button'), i;
+    $('vBot').style.display = v === 'j' ? 'none' : '';
+    $('vJr').style.display = v === 'j' ? '' : 'none';
+    for (i = 0; i < b.length; i++) b[i].className = 'tb' + (b[i].getAttribute('data-v') === v ? ' on' : '');
+    lsSet('pc_sub', v);
+    if (v === 'j'){ render(); sync(); } else if (pg === 5 && typeof botOpenPage === 'function') botOpenPage();
+  }
+  $('subTabs').onclick = function(e){ var t = e.target || e.srcElement, v = t.getAttribute && t.getAttribute('data-v'); if (v) view(v); };
+  $('jAsset').oninput = chips; $('jRv').oninput = mark;
+  $('jFocus').oninput = function(){ FC[wk(Date.now())] = {t: this.value.slice(0, 80), u: Date.now()}; lsSet('pc_jrf', FC); };
+  $('jFocus').onchange = function(){ sync(); };
+  $('vJr').onclick = function(e){
+    var t = e.target || e.srcElement, pa = arm, v;
+    function g(k){ return t.getAttribute ? t.getAttribute(k) : null; }
+    arm = -1;
+    if (t.id === 'jOpen'){ open = !open; $('jForm').style.display = open ? 'block' : 'none'; t.textContent = open ? 'CLOSE' : '+ NEW'; if (open) mark(); }
+    else if ((v = g('data-f')) !== null){ F = v; render(); }
+    else if ((v = g('data-a')) !== null){ $('jAsset').value = v; chips(); }
+    else if ((v = g('data-sd')) !== null){ S.s = v; mark(); }
+    else if ((v = g('data-r')) !== null){ $('jRv').value = v; mark(); }
+    else if ((v = g('data-pl')) !== null){ S.p = parseInt(v, 10); mark(); }
+    else if ((v = g('data-i')) !== null){ if (pa === v){ for (var q = 0; q < T.length; q++) if (T[q].i === v){ T[q].x = 1; T[q].u = Date.now(); } lsSet('pc_jr', T); sync(); } else arm = v; render(); }
+    else if (t.id === 'jSave') save();
+    else if (t.id === 'jKeyBtn'){ $('jKeyBox').style.display = $('jKeyBox').style.display === 'block' ? 'none' : 'block'; $('jKey').value = ''; }
+    else if (t.id === 'jKeySave'){ jk = $('jKey').value.replace(/\s/g, ''); lsSet('pc_jk', jk || null); $('jKeyBox').style.display = 'none'; $('jKey').value = ''; sync(); }
+    else if (t.id === 'jKeyDel'){ jk = ''; lsSet('pc_jk', null); $('jKeyBox').style.display = 'none'; sync(); }
+  };
+  function setSt(m){ $('jSync').textContent = m; }
+  function sync(){
+    if (!Bcfg || !Bcfg.u){ setSt('ยังไม่ได้ตั้ง WORKER URL ที่หน้า TRADE > BOT > SETUP'); return; }
+    if (!jk){ setSt('ยังไม่ได้ตั้ง JOURNAL KEY: ข้อมูลเก็บเฉพาะในเครื่องนี้'); return; }
+    if (syncing){ again = true; return; }
+    syncing = true; setSt('SYNC...');
+    var x = new XMLHttpRequest(), fin = false;
+    function done(m){ if (fin) return; fin = true; syncing = false; setSt(m); if (again){ again = false; sync(); } }
+    try {
+      x.open('POST', Bcfg.u + '/journal/sync', true);
+      x.setRequestHeader('Authorization', 'Bearer ' + jk);
+      x.setRequestHeader('Content-Type', 'application/json');
+    } catch(e){ done('SYNC ผิดพลาด (ตั้งค่า)'); return; }
+    x.timeout = 10000;
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4 || fin) return;
+      if (x.status === 200){
+        var j, d = new Date();
+        try { j = JSON.parse(x.responseText); } catch(e){ done('SYNC ผิดพลาด (parse)'); return; }
+        if (!j || !j.ok){ done('SYNC ผิดพลาด'); return; }
+        T = mg(T, j.trades || []); FC = mf(FC, j.focus || {});   /* รวมกับของในเครื่องที่อาจเพิ่งจดระหว่างรอ ไม่ทับทิ้ง */
+        lsSet('pc_jr', T); lsSet('pc_jrf', FC);
+        done('SYNC OK ' + pad(d.getHours()) + ':' + pad(d.getMinutes())); render();
+      } else done(x.status === 401 ? 'JOURNAL KEY ไม่ถูกต้อง' : (x.status === 404 ? 'Worker ยังไม่มี route /journal/sync (อัปเดต worker.js)' : 'เชื่อม Worker ไม่ได้ (' + (x.status || 'net') + ')'));
+    };
+    x.ontimeout = function(){ done('SYNC หมดเวลา'); };
+    x.send(JSON.stringify({trades: T, focus: FC}));
+  }
+  var was = false;
+  setInterval(function(){ var on = pg === 5 && $('vJr').style.display !== 'none'; if (on && !was) sync(); was = on; }, 1000);   /* เข้าหน้า JOURNAL = ซิงก์ 1 ครั้ง | เปิดค้างไว้ซิงก์ทุก 60 วิ */
+  setInterval(function(){ if (was) sync(); }, 60000);
+  view(lsGet('pc_sub') === 'j' ? 'j' : 'b');
+})(); } catch(e){}
 setPage(2, false);   // เปิดมาที่หน้า MARKET ทุกครั้ง
 
 /* ---- v2.0 ความมีชีวิต ---- */
