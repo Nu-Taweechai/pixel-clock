@@ -866,8 +866,6 @@ body:not(.day) #clouds.cl-wet .cloud{opacity:.5}
         <div class="sub">ทำตามแผนไหม</div>
         <div class="ctl jw"><button type="button" class="btn" data-pl="1">ตามแผน</button><button type="button" class="btn" data-pl="0">ผิดแผน</button></div>
         <div id="jPlanX" style="display:none">
-          <div class="sub">สนามที่เล่น</div>
-          <div class="ctl jw"><button type="button" class="btn" data-z="1">1</button><button type="button" class="btn" data-z="2">2</button><button type="button" class="btn" data-z="3">3</button></div>
           <div class="sub">สภาพตลาด</div>
           <div class="ctl jw"><button type="button" class="btn" data-m="T">TRENDING</button><button type="button" class="btn" data-m="S">SIDEWAY</button><button type="button" class="btn" data-m="X">TRANSITION</button></div>
         </div>
@@ -891,9 +889,7 @@ body:not(.day) #clouds.cl-wet .cloud{opacity:.5}
       <div class="sub" id="jCmpT">&nbsp;</div>
     </div>
     <div class="panel wide">
-      <div class="lab">แยกตามสนาม</div>
-      <div class="sess jq"><div class="sc" id="jZ1"></div><div class="sc" id="jZ2"></div><div class="sc" id="jZ3"></div></div>
-      <div class="sub" style="margin-top:10px">แยกตามสภาพตลาด</div>
+      <div class="lab">แยกตามสภาพตลาด</div>
       <div class="sess jq"><div class="sc" id="jMT"></div><div class="sc" id="jMS"></div><div class="sc" id="jMX"></div></div>
       <div class="sub">นับเฉพาะไม้ที่ตามแผน</div>
     </div>
@@ -5031,7 +5027,7 @@ syncCtl(); relayout();
 })();
 /* ---- JOURNAL: หน้า TRADE > JOURNAL (เก็บในเครื่องนี้: pc_jr ไม้ทั้งหมด | pc_jrf โฟกัสรายสัปดาห์ | pc_sub มุมมองล่าสุด) ---- */
 try { (function(){
-  var T = lsGet('pc_jr'), FC = lsGet('pc_jrf') || {}, F = 'A', S = {s: '', p: -1, z: 0, m: ''}, arm = -1, open = false;
+  var T = lsGet('pc_jr'), FC = lsGet('pc_jrf') || {}, F = 'A', S = {s: '', p: -1, m: ''}, arm = -1, open = false;
   if (!T || typeof T.push !== 'function') T = [];
   var jk = lsGet('pc_jk') || '', syncing = false, again = false;
   function live(){ var a = [], i; for (i = 0; i < T.length; i++) if (!T[i].x) a.push(T[i]); return a; }
@@ -5058,7 +5054,6 @@ try { (function(){
       if (x.getAttribute('data-sd') !== null) x.className = 'btn' + (x.getAttribute('data-sd') === S.s ? ' on' : '');
       else if (x.getAttribute('data-pl') !== null) x.className = 'btn' + (parseInt(x.getAttribute('data-pl'), 10) === S.p ? ' on' : '');
       else if (x.getAttribute('data-r') !== null) x.className = 'btn' + (parseFloat(x.getAttribute('data-r')) === r ? ' on' : '');
-      else if (x.getAttribute('data-z') !== null) x.className = 'btn' + (parseInt(x.getAttribute('data-z'), 10) === S.z ? ' on' : '');
       else if (x.getAttribute('data-m') !== null) x.className = 'btn' + (x.getAttribute('data-m') === S.m ? ' on' : '');
     }
     $('jPlanX').style.display = S.p === 1 ? 'block' : 'none';
@@ -5075,9 +5070,8 @@ try { (function(){
     $('jDd').textContent = n ? (dd ? '-' + Math.round(dd * 100) / 100 + 'R' : '0R') : '--';
     $('jPlan').textContent = n ? Math.round(fo.length / n * 100) + '%' : '--';
     cell('jFo', 'ตามแผน', fo); cell('jBr', 'ผิดแผน', br);
-    var zs = [[], [], [], []], ms = {T: [], S: [], X: []};
-    for (i = 0; i < fo.length; i++){ x = fo[i]; if (x.z >= 1 && x.z <= 3) zs[x.z].push(x); if (ms[x.m]) ms[x.m].push(x); }
-    cell('jZ1', 'สนาม 1', zs[1]); cell('jZ2', 'สนาม 2', zs[2]); cell('jZ3', 'สนาม 3', zs[3]);
+    var ms = {T: [], S: [], X: []};
+    for (i = 0; i < fo.length; i++){ x = fo[i]; if (ms[x.m]) ms[x.m].push(x); }
     cell('jMT', 'TRENDING', ms.T); cell('jMS', 'SIDEWAY', ms.S); cell('jMX', 'TRANSITION', ms.X);
     if (fo.length >= 3 && br.length >= 3){
       d = avg(fo) - avg(br);
@@ -5092,7 +5086,7 @@ try { (function(){
     var lv = live();
     for (i = lv.length - 1; i >= 0 && i >= lv.length - 20; i--){
       x = lv[i]; d = new Date(x.t);
-      L += '<div class="jr"><span class="jd">' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</span><span class="ja">' + esc(x.a) + (x.s === 'B' ? ' BUY' : ' SELL') + (x.p ? '' : ' <span class="chg down">ผิดแผน</span>') + (x.z ? ' <span class="jt">Z' + x.z + ' ' + ({T: 'TREND', S: 'SIDE', X: 'TRANS'}[x.m] || '') + '</span>' : '') + '</span><b class="chg ' + cl(x.r) + '">' + fR(x.r) + '</b><button type="button" class="btn x" data-i="' + esc(x.i) + '">' + (arm === x.i ? 'SURE?' : 'X') + '</button>' + (x.n ? '<div class="jn">' + esc(x.n) + '</div>' : '') + '</div>';
+      L += '<div class="jr"><span class="jd">' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</span><span class="ja">' + esc(x.a) + (x.s === 'B' ? ' BUY' : ' SELL') + (x.p ? '' : ' <span class="chg down">ผิดแผน</span>') + (x.m ? ' <span class="jt">' + ({T: 'TREND', S: 'SIDE', X: 'TRANS'}[x.m] || '') + '</span>' : '') + '</span><b class="chg ' + cl(x.r) + '">' + fR(x.r) + '</b><button type="button" class="btn x" data-i="' + esc(x.i) + '">' + (arm === x.i ? 'SURE?' : 'X') + '</button>' + (x.n ? '<div class="jn">' + esc(x.n) + '</div>' : '') + '</div>';
     }
     $('jList').innerHTML = L || '<div class="sub">ยังไม่มีไม้</div>';
     b = $('jFlt').getElementsByTagName('button');
@@ -5102,13 +5096,13 @@ try { (function(){
   }
   function save(){
     var a = $('jAsset').value.replace(/\s/g, '').toUpperCase(), r = parseFloat($('jRv').value.replace(',', '.')), m = [];
-    if (!a) m.push('สินทรัพย์'); if (!S.s) m.push('ทิศทาง'); if (isNaN(r)) m.push('ผลลัพธ์ R'); if (S.p < 0) m.push('ตามแผนหรือไม่'); if (S.p === 1 && !S.z) m.push('สนาม'); if (S.p === 1 && !S.m) m.push('สภาพตลาด');
+    if (!a) m.push('สินทรัพย์'); if (!S.s) m.push('ทิศทาง'); if (isNaN(r)) m.push('ผลลัพธ์ R'); if (S.p < 0) m.push('ตามแผนหรือไม่'); if (S.p === 1 && !S.m) m.push('สภาพตลาด');
     if (m.length){ $('jMsg').textContent = 'ยังไม่ได้ใส่: ' + m.join(', '); return; }
     if (Math.abs(r) > 20){ $('jMsg').textContent = 'R เกิน ±20 ตรวจตัวเลขอีกครั้ง'; return; }
     var now = Date.now();
-    T.push({i: now.toString(36) + Math.floor(Math.random() * 1296).toString(36), t: now, u: now, a: a, s: S.s, r: Math.round(r * 100) / 100, p: S.p, z: S.p === 1 ? S.z : 0, m: S.p === 1 ? S.m : '', n: $('jNote').value.slice(0, 60)});
+    T.push({i: now.toString(36) + Math.floor(Math.random() * 1296).toString(36), t: now, u: now, a: a, s: S.s, r: Math.round(r * 100) / 100, p: S.p, m: S.p === 1 ? S.m : '', n: $('jNote').value.slice(0, 60)});
     lsSet('pc_jr', T); sync();
-    S.s = ''; S.p = -1; S.z = 0; S.m = ''; $('jRv').value = ''; $('jNote').value = ''; $('jMsg').textContent = '';
+    S.s = ''; S.p = -1; S.m = ''; $('jRv').value = ''; $('jNote').value = ''; $('jMsg').textContent = '';
     open = false; $('jForm').style.display = 'none'; $('jOpen').textContent = 'SAVED';
     setTimeout(function(){ if (!open) $('jOpen').textContent = '+ NEW'; }, 1200);
     mark(); render();
@@ -5135,7 +5129,6 @@ try { (function(){
     else if ((v = g('data-sd')) !== null){ S.s = v; mark(); }
     else if ((v = g('data-r')) !== null){ $('jRv').value = v; mark(); }
     else if ((v = g('data-pl')) !== null){ S.p = parseInt(v, 10); mark(); }
-    else if ((v = g('data-z')) !== null){ S.z = parseInt(v, 10); mark(); }
     else if ((v = g('data-m')) !== null){ S.m = v; mark(); }
     else if ((v = g('data-i')) !== null){ if (pa === v){ for (var q = 0; q < T.length; q++) if (T[q].i === v){ T[q].x = 1; T[q].u = Date.now(); } lsSet('pc_jr', T); sync(); } else arm = v; render(); }
     else if (t.id === 'jSave') save();
