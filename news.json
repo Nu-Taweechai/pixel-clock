@@ -274,7 +274,7 @@
   {
     "title": "10-y Bond Auction",
     "country": "GBP",
-    "date": "2026-12-08T05:33:00-05:00",
+    "date": "2026-12-08T05:02:00-05:00",
     "impact": "Low",
     "forecast": "",
     "previous": "5.27|3.4"
@@ -290,18 +290,18 @@
   {
     "title": "ADP Weekly Employment Change",
     "country": "USD",
-    "date": "2026-12-08T08:15:00-05:00",
+    "date": "2026-12-08T08:14:00-05:00",
     "impact": "Low",
     "forecast": "",
-    "previous": ""
+    "previous": "21.0K"
   },
   {
     "title": "ADP Weekly Employment Change",
     "country": "USD",
-    "date": "2026-12-08T08:16:00-05:00",
+    "date": "2026-12-08T08:15:00-05:00",
     "impact": "Low",
     "forecast": "",
-    "previous": "21.0K"
+    "previous": "16.5K"
   },
   {
     "title": "Trade Balance",
@@ -1653,7 +1653,7 @@
     "currency": "EUR",
     "impact": "medium",
     "title": "Harmonized Index of Consumer Prices  MoM (ES)",
-    "forecast": "",
+    "forecast": "-0.7%",
     "previous": "-0.7%",
     "actual": "",
     "id": "eur-harmonized-index-consumer-prices-mom-es.20261215T0800",
@@ -1670,7 +1670,7 @@
     "currency": "EUR",
     "impact": "medium",
     "title": "Harmonized Index of Consumer Prices  YoY (ES)",
-    "forecast": "",
+    "forecast": "4.1%",
     "previous": "4.1%",
     "actual": "",
     "id": "eur-harmonized-index-consumer-prices-yoy-es.20261215T0800",
@@ -1790,7 +1790,7 @@
     "impact": "medium",
     "title": "ADP Employment Change 4-week average",
     "forecast": "",
-    "previous": "",
+    "previous": "9K",
     "actual": "",
     "id": "usd-adp-employment-change-4-week-average.20261215T1315",
     "status": "scheduled",
@@ -1909,7 +1909,7 @@
     "impact": "low",
     "title": "Redbook Index  YoY",
     "forecast": "",
-    "previous": "",
+    "previous": "9.6%",
     "actual": "",
     "id": "usd-redbook-index-yoy.20261215T1355",
     "status": "scheduled",
