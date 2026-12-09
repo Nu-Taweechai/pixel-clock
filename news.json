@@ -336,6 +336,14 @@
     "previous": "-105.0B"
   },
   {
+    "title": "Treasury Sec Bessent Speaks",
+    "country": "USD",
+    "date": "2026-12-08T09:30:00-05:00",
+    "impact": "Medium",
+    "forecast": "",
+    "previous": ""
+  },
+  {
     "title": "10-y Bond Auction",
     "country": "USD",
     "date": "2026-12-08T13:01:00-05:00",
@@ -484,7 +492,7 @@
     "country": "USD",
     "date": "2026-12-09T10:30:00-05:00",
     "impact": "Low",
-    "forecast": "",
+    "forecast": "1.5M",
     "previous": "3.3M"
   },
   {
@@ -660,7 +668,7 @@
     "country": "USD",
     "date": "2026-12-10T10:30:00-05:00",
     "impact": "Low",
-    "forecast": "",
+    "forecast": "-27B",
     "previous": "-24B"
   },
   {
@@ -2011,7 +2019,7 @@
     "impact": "low",
     "title": "API Weekly Crude Oil Stock",
     "forecast": "",
-    "previous": "",
+    "previous": "2.231M",
     "actual": "",
     "id": "usd-api-weekly-crude-oil-stock.20261215T2130",
     "status": "scheduled",
