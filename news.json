@@ -2321,7 +2321,7 @@
     "currency": "JPY",
     "impact": "low",
     "title": "Leading Economic Index",
-    "forecast": "",
+    "forecast": "117.3",
     "previous": "117.3",
     "actual": "",
     "id": "jpy-leading-economic-index.20261225T0500",
@@ -2329,7 +2329,7 @@
     "moved_from": "2026-12-25T05:00:00Z",
     "period": "2026-10",
     "confidence": "sources_agree",
-    "forecast_updated_at": "",
+    "forecast_updated_at": "2026-12-17T04:03:51Z",
     "date": "2026-12-24T05:00:00Z",
     "country": "JPY"
   },
