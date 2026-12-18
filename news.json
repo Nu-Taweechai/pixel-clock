@@ -2206,7 +2206,7 @@
     "impact": "low",
     "title": "Baker Hughes US Oil Rig Count",
     "forecast": "",
-    "previous": "",
+    "previous": "476",
     "actual": "",
     "id": "usd-baker-hughes-us-oil-rig-count.20261225T1800",
     "status": "scheduled",
