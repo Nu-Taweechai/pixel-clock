@@ -360,14 +360,6 @@
     "previous": ""
   },
   {
-    "title": "Foreign Direct Investment ytd/y",
-    "country": "CNY",
-    "date": "2026-12-25T02:02:00-05:00",
-    "impact": "Low",
-    "forecast": "",
-    "previous": "-2.4%"
-  },
-  {
     "title": "German Bank Holiday",
     "country": "EUR",
     "date": "2026-12-25T02:02:00-05:00",
@@ -390,6 +382,14 @@
     "impact": "Holiday",
     "forecast": "",
     "previous": ""
+  },
+  {
+    "title": "Foreign Direct Investment ytd/y",
+    "country": "CNY",
+    "date": "2026-12-25T04:00:00-05:00",
+    "impact": "Low",
+    "forecast": "",
+    "previous": "-2.4%"
   },
   {
     "title": "Bank Holiday",
@@ -611,7 +611,7 @@
     "currency": "USD",
     "impact": "low",
     "title": "3-Month Bill Auction",
-    "forecast": "",
+    "forecast": "4.311%",
     "previous": "4.345%",
     "actual": "",
     "id": "usd-3-month-bill-auction.20261228T1630",
@@ -619,7 +619,7 @@
     "moved_from": "",
     "period": "",
     "confidence": "sources_agree",
-    "forecast_updated_at": "",
+    "forecast_updated_at": "2026-12-25T14:03:10Z",
     "date": "2026-12-28T16:30:00Z",
     "country": "USD"
   },
