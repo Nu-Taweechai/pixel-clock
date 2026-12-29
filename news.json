@@ -156,7 +156,7 @@
     "country": "USD",
     "date": "2026-12-30T10:30:00-05:00",
     "impact": "Low",
-    "forecast": "-0.5M",
+    "forecast": "0.5M",
     "previous": "0.8M"
   },
   {
@@ -212,7 +212,7 @@
     "country": "USD",
     "date": "2026-12-31T10:30:00-05:00",
     "impact": "Low",
-    "forecast": "",
+    "forecast": "-92B",
     "previous": "-101B"
   },
   {
@@ -1624,7 +1624,7 @@
     "impact": "low",
     "title": "API Weekly Crude Oil Stock",
     "forecast": "",
-    "previous": "",
+    "previous": "8.5M",
     "actual": "",
     "id": "usd-api-weekly-crude-oil-stock.20270105T2130",
     "status": "scheduled",
