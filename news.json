@@ -1749,7 +1749,7 @@
     "currency": "AUD",
     "impact": "high",
     "title": "Consumer Price Index  YoY",
-    "forecast": "",
+    "forecast": "4.5%",
     "previous": "4.9%",
     "actual": "",
     "id": "aud-cpi-yoy.20270106T0030",
@@ -1757,7 +1757,7 @@
     "moved_from": "",
     "period": "2026-11",
     "confidence": "sources_agree",
-    "forecast_updated_at": "",
+    "forecast_updated_at": "2026-12-30T00:18:03Z",
     "date": "2027-01-06T00:30:00Z",
     "country": "AUD"
   },
