@@ -1821,7 +1821,7 @@
     "currency": "JPY",
     "impact": "low",
     "title": "Consumer Confidence Index",
-    "forecast": "",
+    "forecast": "34.7",
     "previous": "35",
     "actual": "",
     "id": "jpy-consumer-confidence-index.20270105T0500",
@@ -1829,7 +1829,7 @@
     "moved_from": "2027-01-05T05:00:00Z",
     "period": "2026-12",
     "confidence": "sources_agree",
-    "forecast_updated_at": "",
+    "forecast_updated_at": "2026-12-30T04:18:49Z",
     "date": "2027-01-06T05:00:00Z",
     "country": "JPY"
   },
