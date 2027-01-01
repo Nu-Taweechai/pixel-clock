@@ -3261,7 +3261,7 @@
     "currency": "JPY",
     "impact": "low",
     "title": "Overall Household Spending YoY",
-    "forecast": "",
+    "forecast": "-5.8%",
     "previous": "-1.5%",
     "actual": "",
     "id": "jpy-overall-household-spending-yoy.20270107T2330",
@@ -3269,7 +3269,7 @@
     "moved_from": "",
     "period": "2026-11",
     "confidence": "sources_agree",
-    "forecast_updated_at": "",
+    "forecast_updated_at": "2026-12-31T22:06:06Z",
     "date": "2027-01-07T23:30:00Z",
     "country": "JPY"
   },
